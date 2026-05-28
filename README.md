@@ -1,224 +1,293 @@
-# AI Incident Resolution Platform
+<div align="center">
 
-> Resolução assistida por IA para incidentes de engenharia, com memória vetorial, agentes especializados e postmortem automático.
+# 🛰️ AI Incident Resolution Platform
 
-![status](https://img.shields.io/badge/status-production--ready-22c55e)
-![python](https://img.shields.io/badge/python-3.11-blue)
-![next](https://img.shields.io/badge/next.js-14-black)
-![license](https://img.shields.io/badge/license-MIT-lightgrey)
+### *AI-assisted incident response with semantic memory, root-cause diagnostics, and automatic postmortems.*
 
-A AIRP é uma plataforma SaaS para times de engenharia que recebem um volume grande de incidentes técnicos (webhooks travados, integrações quebradas, tokens expirados, filas com delay, automações falhando). Em vez de o engenheiro de plantão começar do zero a cada incidente, a plataforma:
+<p>
+  <img alt="status"   src="https://img.shields.io/badge/status-production--ready-22c55e?style=flat-square">
+  <img alt="python"   src="https://img.shields.io/badge/python-3.11-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="fastapi"  src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="next.js"  src="https://img.shields.io/badge/Next.js-14-000000?style=flat-square&logo=next.js&logoColor=white">
+  <img alt="postgres" src="https://img.shields.io/badge/PostgreSQL-16-336791?style=flat-square&logo=postgresql&logoColor=white">
+  <img alt="openai"   src="https://img.shields.io/badge/OpenAI-gpt--4o--mini-412991?style=flat-square&logo=openai&logoColor=white">
+  <img alt="pinecone" src="https://img.shields.io/badge/Pinecone-serverless-2E2E2E?style=flat-square">
+  <img alt="docker"   src="https://img.shields.io/badge/Docker-compose-2496ED?style=flat-square&logo=docker&logoColor=white">
+  <img alt="license"  src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square">
+</p>
 
-1. **Recebe** o incidente em linguagem natural
-2. **Categoriza** e classifica severidade
-3. **Busca** incidentes históricos semelhantes via embeddings (RAG sobre Pinecone)
-4. **Diagnostica** a causa raiz provável
-5. **Sugere** um plano de correção priorizado
-6. **Gera** um postmortem padronizado pronto para circular
+<p>
+  <a href="#-demo">Demo</a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-the-5-agents">Agents</a> ·
+  <a href="docs/architecture.md">Docs</a>
+</p>
 
-Tudo isso orquestrado por **5 agentes especializados**, cada um com prompt próprio e saída estruturada em JSON.
-
----
-
-## Visão geral
-
-![architecture](docs/diagrams/architecture.svg)
-
-```
- ┌──────────────┐     ┌──────────────────┐     ┌────────────────┐
- │  Next.js UI  │ ──► │  FastAPI (REST)  │ ──► │  Orquestrador  │
- │  (SaaS dark) │     │ Clean Arch.      │     │  (5 agentes)   │
- └──────────────┘     └────────┬─────────┘     └───────┬────────┘
-                               │                       │
-                       ┌───────┴───────┐       ┌───────┴────────┐
-                       │  PostgreSQL   │       │   Pinecone     │
-                       │  (estado)     │       │   (memória)    │
-                       └───────────────┘       └────────────────┘
-                                       │
-                                ┌──────┴───────┐
-                                │  OpenAI API  │
-                                └──────────────┘
-```
+</div>
 
 ---
 
-## Stack
+## 🎯 What it does
 
-| Camada           | Tecnologia                                |
-|------------------|-------------------------------------------|
-| Frontend         | Next.js 14, TypeScript, Tailwind, shadcn/ui (tema dark) |
-| Orquestração visual | LangFlow (`langflow/flows/incident_resolution.json`) |
-| Backend          | FastAPI, Pydantic v2, SQLAlchemy 2, Alembic |
-| LLM              | OpenAI (gpt-4o-mini por padrão)            |
-| Embeddings       | `text-embedding-3-small`                  |
-| Vector DB        | Pinecone (serverless)                     |
-| RDBMS            | PostgreSQL 16                             |
-| Infra            | Docker, Docker Compose                    |
-| Observabilidade  | Structlog + middleware de timing          |
+Engineering teams handle dozens of incidents per week: webhook timeouts, expired tokens, broken integrations, queue lag, mysterious 500s. The on-call engineer always starts from zero.
+
+**AIRP changes that.** You paste the incident description and the platform runs a 5-agent AI pipeline that returns, in ~10 seconds:
+
+| Step              | What you get                                             |
+|-------------------|----------------------------------------------------------|
+| 🧹 **Intake**      | Title rewritten, category, severity (SEV1–SEV4), tags    |
+| 🧠 **Memory**      | Top-K similar past incidents (RAG over Pinecone)         |
+| 🔬 **Diagnostics** | Root cause hypothesis with calibrated confidence score   |
+| 🛠️ **Resolution**  | Ordered mitigation + fix plan with owners and estimates  |
+| 📄 **Postmortem**  | Blameless Google-SRE-style postmortem in markdown + PDF  |
+
+Everything persisted in PostgreSQL, vector memory in Pinecone, exposed via REST and a polished dark-mode dashboard.
 
 ---
 
-## Setup local
+## 📸 Demo
 
-### Pré-requisitos
+> Replace the placeholders below with screenshots from your local instance.
 
-- Docker + Docker Compose
-- Uma chave da OpenAI
-- Uma chave do Pinecone (serverless free funciona)
+<div align="center">
 
-### Passos
+### Dashboard
+<img alt="Dashboard" src="docs/screenshots/dashboard.png" width="900">
+
+### Incident detail — AI analysis, plan, similar incidents, postmortem
+<img alt="Incident detail" src="docs/screenshots/incident.png" width="900">
+
+### Analytics — MTTR, top causes, severity mix
+<img alt="Analytics" src="docs/screenshots/analytics.png" width="900">
+
+</div>
+
+---
+
+## 🚀 Quick start
 
 ```bash
-git clone <repo>
+# 1. Clone
+git clone https://github.com/<you>/ai-incident-resolution-platform.git
 cd ai-incident-resolution-platform
-cp .env.example .env
-# edite o .env preenchendo OPENAI_API_KEY e PINECONE_API_KEY
 
+# 2. Configure
+cp .env.example .env
+# edit .env — set OPENAI_API_KEY and PINECONE_API_KEY
+
+# 3. Run
 docker compose up --build
 ```
 
-A primeira inicialização irá:
+On first boot the system will:
 
-1. Subir o PostgreSQL e aplicar as migrações Alembic
-2. Subir o backend FastAPI em `http://localhost:8000` (docs em `/docs`)
-3. Rodar o seed com 50 incidentes fictícios e gravar os embeddings no Pinecone
-4. Subir o frontend Next.js em `http://localhost:3000`
-5. Subir o LangFlow em `http://localhost:7860` (importe `langflow/flows/incident_resolution.json`)
+1. Provision PostgreSQL and apply Alembic migrations
+2. Boot the FastAPI backend on `:8000` (Swagger UI at `/docs`)
+3. **Seed 50 realistic incidents** and index them in Pinecone
+4. Boot the Next.js frontend on `:3000`
+5. Optionally boot LangFlow on `:7860`
 
-### Comandos úteis
-
-```bash
-# rodar apenas o backend localmente
-cd backend && uvicorn app.main:app --reload
-
-# rodar o seed manualmente
-docker compose exec backend python -m app.seeds.run
-
-# criar uma nova migração
-docker compose exec backend alembic revision --autogenerate -m "<msg>"
-
-# rodar testes
-docker compose exec backend pytest
-```
+| Service     | URL                          |
+|-------------|------------------------------|
+| Frontend    | http://localhost:3000        |
+| Backend API | http://localhost:8000/docs   |
+| LangFlow    | http://localhost:7860        |
 
 ---
 
-## Os 5 agentes
+## 🧱 Tech stack
 
-| Agente            | Responsabilidade                                          | Output principal           |
-|-------------------|-----------------------------------------------------------|----------------------------|
-| **Intake**        | Limpa, normaliza, categoriza e atribui severidade         | `category`, `severity`     |
-| **Memory**        | Gera embedding e busca top-K incidentes similares no Pinecone | `similar[]`            |
-| **Diagnostics**   | Investiga causa raiz com base no incidente + histórico    | `root_cause`, `confidence` |
-| **Resolution**    | Sugere plano de correção priorizado                       | `fixes[]`, `timeline[]`    |
-| **Postmortem**    | Compila o postmortem final em markdown                    | `postmortem_md`            |
-
-Cada agente:
-
-- Tem prompt isolado em `backend/app/infrastructure/llm/prompts.py`
-- Retorna JSON validado por Pydantic
-- Pode ser executado isoladamente via endpoint REST
-- É plugável: trocar o LLM ou o vector store é um único arquivo
-
-Mais detalhes em [docs/agents.md](docs/agents.md).
+| Layer                | Choice                                                 | Why                                              |
+|----------------------|--------------------------------------------------------|--------------------------------------------------|
+| **Frontend**         | Next.js 14 (App Router) · TypeScript · Tailwind · Recharts · Lucide | SSR + great DX + first-class dark theming        |
+| **Backend**          | FastAPI · Pydantic v2 · SQLAlchemy 2 · Alembic         | Fast, typed, mature ecosystem                    |
+| **LLM**              | OpenAI `gpt-4o-mini` (JSON mode)                       | Cheap, fast, strong on structured outputs        |
+| **Embeddings**       | `text-embedding-3-small` (1536 dim)                    | Best price/quality for generic semantic memory   |
+| **Vector store**     | Pinecone serverless                                    | Zero-ops, strong latency, clean OLTP separation  |
+| **RDBMS**            | PostgreSQL 16                                          | Boring is good                                   |
+| **Orchestration UI** | LangFlow (optional)                                    | Visual exploration of the same pipeline          |
+| **Infra**            | Docker · Docker Compose                                | One command to run the whole stack               |
+| **Observability**    | structlog + request middleware                         | JSON logs in prod, pretty colored logs in dev    |
 
 ---
 
-## Fluxo de resolução (UX)
+## 🏛️ Architecture
 
 ```
-        ┌───────────────────────────────────┐
-        │   Engenheiro descreve incidente   │
-        └─────────────────┬─────────────────┘
-                          ▼
-        ┌───────────────────────────────────┐
-        │  Intake → categoria + severidade  │
-        └─────────────────┬─────────────────┘
-                          ▼
-        ┌───────────────────────────────────┐
-        │  Memory → top-5 incidentes sim.   │
-        └─────────────────┬─────────────────┘
-                          ▼
-        ┌───────────────────────────────────┐
-        │  Diagnostics → causa raiz         │
-        └─────────────────┬─────────────────┘
-                          ▼
-        ┌───────────────────────────────────┐
-        │  Resolution → plano + timeline    │
-        └─────────────────┬─────────────────┘
-                          ▼
-        ┌───────────────────────────────────┐
-        │  Postmortem → markdown + PDF      │
-        └───────────────────────────────────┘
+ ┌──────────────────┐     ┌────────────────────────┐     ┌────────────────┐
+ │    Next.js UI    │ ──► │   FastAPI (REST API)   │ ──► │  Orchestrator  │
+ │   (dark, SSR)    │     │  Clean Architecture    │     │   (5 agents)   │
+ └──────────────────┘     └────────────┬───────────┘     └────────┬───────┘
+                                       │                          │
+                                ┌──────┴───────┐         ┌────────┴────────┐
+                                │  PostgreSQL  │         │    Pinecone     │
+                                │   (state)    │         │ (semantic mem.) │
+                                └──────────────┘         └────────┬────────┘
+                                                                  │
+                                                          ┌───────┴───────┐
+                                                          │  OpenAI API   │
+                                                          └───────────────┘
 ```
 
-A UI mostra cada etapa em uma **timeline** com badges de confiança, gráficos de severidade e citação dos incidentes similares (RAG explicável).
+The backend is structured in **four layers** following Clean Architecture:
+
+```
+api/          ─►  application/  ─►  domain/      ─►  infrastructure/
+(REST)            (use cases)      (entities)        (SQLAlchemy, OpenAI, Pinecone)
+```
+
+The domain layer has **zero external dependencies**. Swapping OpenAI for Anthropic, or Pinecone for `pgvector`, is a single-file change. Full rationale in [docs/architecture.md](docs/architecture.md).
 
 ---
 
-## Endpoints principais
+## 🤖 The 5 agents
 
-| Método | Path                          | Descrição                                |
-|--------|-------------------------------|------------------------------------------|
-| POST   | `/api/v1/incidents`           | Cria um incidente e dispara a pipeline   |
-| GET    | `/api/v1/incidents`           | Lista incidentes com filtros             |
-| GET    | `/api/v1/incidents/{id}`      | Detalhe completo (analysis + postmortem) |
-| POST   | `/api/v1/incidents/{id}/reanalyze` | Reexecuta os agentes                |
-| GET    | `/api/v1/incidents/{id}/postmortem.pdf` | Exporta postmortem em PDF       |
-| GET    | `/api/v1/metrics/overview`    | Métricas executivas                      |
-| GET    | `/api/v1/metrics/top-causes`  | Top causas raiz no período               |
-| GET    | `/api/v1/metrics/mttr`        | Tempo médio de resolução                 |
+Each agent has a single responsibility, an isolated system prompt, and a strict Pydantic-validated JSON output.
 
-Schema OpenAPI completo em `http://localhost:8000/docs`.
+| Agent           | Input                                  | Output                                    |
+|-----------------|----------------------------------------|-------------------------------------------|
+| **Intake**      | Raw text from on-call                  | `category`, `severity`, normalized desc.  |
+| **Memory**      | Normalized incident                    | `similar[]` — top-K from Pinecone (RAG)   |
+| **Diagnostics** | Incident + historical context          | `root_cause`, `confidence`, `evidence[]`  |
+| **Resolution**  | Incident + root cause                  | `fixes[]` (mitigation + fix), `verify[]`  |
+| **Postmortem**  | Everything above                       | Markdown postmortem + structured fields   |
+
+Full breakdown, prompts and calibration rubrics in [docs/agents.md](docs/agents.md).
 
 ---
 
-## Estrutura do projeto
+## ✨ Features
+
+- 🎨 **Dark, modern UI** inspired by Linear, Vercel and Cursor
+- 📊 **Executive dashboard** with MTTR, severity distribution, top root causes
+- ⏱️ **Per-incident timeline** generated by the AI with confidence gauge
+- 🔁 **Re-analyze** any incident on demand
+- 📄 **One-click PDF export** of the postmortem (reportlab)
+- 🌱 **50 realistic seed incidents** to bootstrap the semantic memory
+- 🔌 **REST API + OpenAPI** docs at `/docs`
+- 🧪 **Domain unit tests** (pytest)
+- 🐳 **One-command setup** via Docker Compose
+- 🛡️ **Retry + structured logging** on every LLM call (`tenacity` + `structlog`)
+
+---
+
+## 🔌 API highlights
+
+```http
+POST   /api/v1/incidents                      # create + run full pipeline
+GET    /api/v1/incidents                      # list with filters
+GET    /api/v1/incidents/{id}                 # detail (incident + analysis + postmortem)
+POST   /api/v1/incidents/{id}/reanalyze       # rerun the pipeline
+GET    /api/v1/incidents/{id}/postmortem.pdf  # export PDF
+
+GET    /api/v1/metrics/overview               # executive metrics
+GET    /api/v1/metrics/top-causes             # most frequent root causes
+GET    /api/v1/metrics/mttr                   # MTTR per severity
+```
+
+Interactive Swagger at `http://localhost:8000/docs`.
+
+---
+
+## 📂 Project structure
 
 ```
 ai-incident-resolution-platform/
 ├── backend/
 │   ├── app/
-│   │   ├── core/                # config, db, logging
-│   │   ├── domain/              # entidades + interfaces (Clean Arch)
-│   │   ├── application/         # use cases
-│   │   ├── infrastructure/      # SQLAlchemy, OpenAI, Pinecone, agents
-│   │   ├── api/v1/              # rotas REST
-│   │   └── seeds/               # 50 incidentes fictícios
-│   ├── alembic/                 # migrações
+│   │   ├── core/                 config, db, logging
+│   │   ├── domain/               entities + repository interfaces (Clean Arch)
+│   │   ├── application/          use cases, DTOs, orchestrator
+│   │   ├── infrastructure/       SQLAlchemy, OpenAI, Pinecone, agents
+│   │   ├── api/v1/               REST routes
+│   │   └── seeds/                50 realistic seed incidents
+│   ├── alembic/                  migrations
 │   └── tests/
 ├── frontend/
 │   └── src/
-│       ├── app/                 # Next.js App Router (dashboard, incidents, ...)
-│       ├── components/          # UI dark, shadcn-like
-│       └── lib/                 # client API
-├── langflow/flows/              # flow exportado
-├── docs/                        # arquitetura, agentes, deploy, roadmap
-├── scripts/                     # helpers
-├── docker-compose.yml
-└── .env.example
+│       ├── app/                  Next.js App Router (dashboard, incidents, …)
+│       ├── components/           dark UI components
+│       └── lib/                  typed API client + utils
+├── langflow/flows/               exported orchestration flow
+├── docs/                         architecture, agents, deploy, roadmap
+├── scripts/                      bootstrap scripts
+└── docker-compose.yml
 ```
 
 ---
 
-## Documentação
+## 🛣️ Roadmap
 
-- [docs/architecture.md](docs/architecture.md) — decisões de arquitetura, Clean Arch, fronteiras
-- [docs/agents.md](docs/agents.md) — prompts, schemas e exemplos de saída
-- [docs/deploy.md](docs/deploy.md) — deploy em Fly.io / Render / AWS
-- [docs/roadmap.md](docs/roadmap.md) — v2: integração com PagerDuty, Slack, runbooks
+- **v1.1** — Slack `/airp` slash command + PagerDuty webhook
+- **v1.2** — Executable runbooks via Temporal (resolution actions, not just text)
+- **v1.3** — Multi-tenant + SSO (Auth0/Okta)
+- **v1.4** — Human-in-the-loop feedback that retrains the RAG ranker
+- **v2.0** — Proactive agent that opens incidents from Datadog/OpenSearch signals
 
----
-
-## Roadmap
-
-- **v1.1** — integração com Slack (`/airp` slash command) e PagerDuty
-- **v1.2** — runbooks executáveis (ações tipo "restart consumer" via Temporal)
-- **v1.3** — multi-tenant + SSO
-- **v2.0** — agente proativo monitorando logs (Datadog/OpenSearch) e abrindo incidentes sozinho
+Detailed plan in [docs/roadmap.md](docs/roadmap.md).
 
 ---
 
-## Licença
+## 💰 Cost (per month, indicative)
 
-MIT.
+Running for a team of 10 engineers generating ~200 incidents/month:
+
+| Item                | Estimate     |
+|---------------------|--------------|
+| OpenAI gpt-4o-mini  | ~$0.20 total |
+| OpenAI embeddings   | ~$0.01 total |
+| Pinecone serverless | free tier    |
+| Postgres (Fly small)| $5           |
+| Backend container   | $5–10        |
+| Frontend container  | $5           |
+| **Total**           | **~$15–20**  |
+
+---
+
+## 📚 Documentation
+
+- [Architecture](docs/architecture.md) — Clean Arch rationale, layers, trade-offs
+- [Agents](docs/agents.md) — Prompts, schemas, calibration
+- [Deploy](docs/deploy.md) — Fly.io, Render and AWS recipes
+- [Roadmap](docs/roadmap.md) — v1.1 → v2.0
+
+---
+
+## 🛠️ Development
+
+```bash
+# rodar backend localmente (sem docker)
+cd backend && uvicorn app.main:app --reload
+
+# rodar testes
+docker compose exec backend pytest
+
+# rodar seed manualmente
+docker compose exec backend python -m app.seeds.run
+
+# nova migração
+docker compose exec backend alembic revision --autogenerate -m "msg"
+```
+
+---
+
+## 🤝 Contributing
+
+PRs welcome. This is a portfolio / showcase project but improvements (new agents, additional vector backends, integrations) are very much in the spirit.
+
+---
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
+
+---
+
+<div align="center">
+
+Built with care to demonstrate **Clean Architecture**, **production-grade AI orchestration**, and **product-quality UX**.
+
+If this was useful, ⭐ star the repo.
+
+</div>
