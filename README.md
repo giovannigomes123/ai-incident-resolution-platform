@@ -48,20 +48,22 @@ Everything persisted in PostgreSQL, vector memory in Pinecone, exposed via REST 
 
 ## 📸 Demo
 
-> Replace the placeholders below with screenshots from your local instance.
+The fastest way to see the product is to run the stack locally — it boots in one command and ships with 50 seed incidents so the dashboard is alive from second zero.
 
-<div align="center">
+```bash
+docker compose up --build
+```
 
-### Dashboard
-<img alt="Dashboard" src="docs/screenshots/dashboard.png" width="900">
+Then open:
 
-### Incident detail — AI analysis, plan, similar incidents, postmortem
-<img alt="Incident detail" src="docs/screenshots/incident.png" width="900">
+| Surface              | URL                                                  |
+|----------------------|------------------------------------------------------|
+| Dark dashboard       | http://localhost:3000                                |
+| Incidents list       | http://localhost:3000/incidents                      |
+| Executive analytics  | http://localhost:3000/analytics                      |
+| Interactive API docs | http://localhost:8000/docs                           |
 
-### Analytics — MTTR, top causes, severity mix
-<img alt="Analytics" src="docs/screenshots/analytics.png" width="900">
-
-</div>
+Hit **"+ New incident"**, paste an outage description, and watch the 5-agent pipeline produce categorization, root-cause hypothesis (with calibrated confidence), step-by-step resolution plan, similar past incidents (RAG), and a ready-to-ship postmortem in ~10 seconds.
 
 ---
 
