@@ -1,0 +1,77 @@
+{
+  "name": "AIRP — Incident Resolution Pipeline",
+  "description": "End-to-end pipeline matching the FastAPI backend. Imports as a LangFlow flow that delegates each step to AIRP via REST.",
+  "data": {
+    "nodes": [
+      {
+        "id": "input-1",
+        "type": "TextInput",
+        "position": { "x": 80, "y": 80 },
+        "data": {
+          "label": "Raw incident",
+          "value": "Stripe webhooks failing with 504 since 03:14 UTC. 2k events queued. No code deploy in last 6h."
+        }
+      },
+      {
+        "id": "airp-create-1",
+        "type": "APIRequest",
+        "position": { "x": 380, "y": 80 },
+        "data": {
+          "label": "POST /api/v1/incidents",
+          "method": "POST",
+          "url": "http://backend:8000/api/v1/incidents",
+          "headers": { "content-type": "application/json" },
+          "body": {
+            "title": "{{input-1.value | truncate(80)}}",
+            "description": "{{input-1.value}}",
+            "reporter": "langflow"
+          },
+          "comment": "Runs the full pipeline: Intake → Memory → Diagnostics → Resolution → Postmortem"
+        }
+      },
+      {
+        "id": "extract-analysis",
+        "type": "JSONPath",
+        "position": { "x": 720, "y": 30 },
+        "data": {
+          "label": "$.analysis",
+          "path": "$.analysis"
+        }
+      },
+      {
+        "id": "extract-postmortem",
+        "type": "JSONPath",
+        "position": { "x": 720, "y": 180 },
+        "data": {
+          "label": "$.postmortem.markdown",
+          "path": "$.postmortem.markdown"
+        }
+      },
+      {
+        "id": "output-1",
+        "type": "TextOutput",
+        "position": { "x": 1040, "y": 30 },
+        "data": { "label": "Analysis (JSON)" }
+      },
+      {
+        "id": "output-2",
+        "type": "MarkdownOutput",
+        "position": { "x": 1040, "y": 180 },
+        "data": { "label": "Postmortem (markdown)" }
+      }
+    ],
+    "edges": [
+      { "id": "e1", "source": "input-1", "target": "airp-create-1" },
+      { "id": "e2", "source": "airp-create-1", "target": "extract-analysis" },
+      { "id": "e3", "source": "airp-create-1", "target": "extract-postmortem" },
+      { "id": "e4", "source": "extract-analysis", "target": "output-1" },
+      { "id": "e5", "source": "extract-postmortem", "target": "output-2" }
+    ]
+  },
+  "import_instructions": [
+    "Open LangFlow at http://localhost:7860",
+    "Click 'New Project' → 'Import' → select this file",
+    "Hit 'Run' on the input node to test end-to-end"
+  ],
+  "version": "1.0.0"
+}

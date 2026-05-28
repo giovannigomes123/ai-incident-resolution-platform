@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    @apply bg-bg text-text antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 50% -20%, rgba(124, 92, 255, 0.12), transparent 60%),
+      linear-gradient(180deg, #08090b 0%, #08090b 100%);
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background: rgba(124, 92, 255, 0.4);
+  }
+
+  /* Scrollbar dark */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2c35;
+    border-radius: 8px;
+    border: 2px solid #08090b;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a3d48;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-bg-card/80 backdrop-blur-md border border-border;
+  }
+
+  .card {
+    @apply rounded-xl border border-border bg-bg-card shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-white hover:bg-accent-hover shadow-glow;
+  }
+  .btn-ghost {
+    @apply btn text-text-muted hover:text-text hover:bg-bg-elevated border border-transparent hover:border-border;
+  }
+  .btn-outline {
+    @apply btn border border-border bg-bg-elevated hover:bg-bg-card text-text;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-border bg-bg-elevated px-3 py-2 text-sm text-text placeholder:text-text-subtle outline-none focus:border-accent focus:ring-2 focus:ring-accent/30;
+  }
+  .textarea {
+    @apply input min-h-[120px] resize-y font-mono text-[13px] leading-relaxed;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide;
+  }
+
+  .skeleton {
+    @apply rounded-md bg-gradient-to-r from-bg-elevated via-border to-bg-elevated bg-[length:200%_100%] animate-shimmer;
+  }
+
+  .kbd {
+    @apply inline-flex items-center justify-center rounded border border-border bg-bg-elevated px-1.5 py-0.5 text-[10px] font-mono text-text-muted;
+  }
+}
